@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "BADBOY TV",
+  "short_name": "BADBOY TV",
+  "description": "Your World of Entertainment",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "orientation": "any",
+  "icons": [
+    { "src": "/badboy-tv-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/badboy-tv-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
