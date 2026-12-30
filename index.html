@@ -3509,6 +3509,53 @@ main{transform:none!important;will-change:auto!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
+<style>
+/* Remove seasonal decorations while preserving the red/black palette and existing hero artwork. */
+#bbtvChristmasDecor,.bbtv-light-string,.bbtv-tree,.bbtv-snowman,.bbtv-gifts,
+.bbtv-side-scene,.bbtv-scene-tree,.bbtv-scene-snowman,.bbtv-scene-gift,
+.bbtv-holly,.bbtv-ornament,.bbtv-intro-garland{display:none!important;visibility:hidden!important}
+body::before{content:none!important;display:none!important;animation:none!important}
+.topbar::before,.topbar::after,.hero-kicker::before{content:none!important;display:none!important}
+#bbtvIntro{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.auth-brand-tag{display:none!important}
+.logo-icon{width:40px!important;height:40px!important;border-radius:11px!important;object-fit:cover!important;filter:drop-shadow(0 0 8px rgba(229,9,20,.28))!important}
+.auth-brand img{width:66px!important;height:66px!important;object-fit:cover!important;border-radius:14px!important}
+.bbtv-intro-logo{border:0!important;border-radius:14px!important;box-shadow:none!important}
+@media(min-width:900px){
+  :where(button,a,input,select,textarea,.card,.continue-card,.ai-rec-card,.episode):focus-visible{
+    outline:4px solid #ff2638!important;outline-offset:5px!important;
+    box-shadow:0 0 0 3px rgba(255,38,56,.3),0 0 26px rgba(229,9,20,.7)!important;
+  }
+}
+</style>
+<script>
+/* Directional navigation for Android TV remotes and desktop keyboards. */
+(function(){
+  const focusSelector='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),.card,.continue-card,.ai-rec-card,.episode';
+  const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&el.getAttribute('aria-hidden')!=='true';};
+  document.addEventListener('keydown',e=>{
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+    const active=document.activeElement;
+    if(active&&(active.tagName==='INPUT'||active.tagName==='TEXTAREA'))return;
+    if(active&&active.tagName==='SELECT'&&(e.key==='ArrowUp'||e.key==='ArrowDown'))return;
+    const items=[...document.querySelectorAll(focusSelector)].filter(visible);
+    if(!items.length)return;
+    if(!active||active===document.body||!items.includes(active)){items[0].focus();e.preventDefault();return;}
+    const a=active.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+    let best=null,bestScore=Infinity;
+    for(const el of items){
+      if(el===active)continue;
+      const r=el.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
+      const primary=e.key==='ArrowRight'?dx:e.key==='ArrowLeft'?-dx:e.key==='ArrowDown'?dy:-dy;
+      if(primary<=4)continue;
+      const secondary=e.key==='ArrowRight'||e.key==='ArrowLeft'?Math.abs(dy):Math.abs(dx);
+      const score=primary+secondary*2.2;
+      if(score<bestScore){bestScore=score;best=el;}
+    }
+    if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'});e.preventDefault();}
+  },true);
+})();
+</script>
 </body>
 </html>
 
@@ -3745,48 +3792,3 @@ html{scroll-behavior:auto!important}
 }
 </style>
 
-/* BADBOY TV clean seasonal removal — keep the established red/black palette and existing hero artwork. */
-#bbtvChristmasDecor,.bbtv-light-string,.bbtv-tree,.bbtv-snowman,.bbtv-gifts,
-.bbtv-side-scene,.bbtv-scene-tree,.bbtv-scene-snowman,.bbtv-scene-gift,
-.bbtv-holly,.bbtv-ornament,.bbtv-intro-garland{display:none!important;visibility:hidden!important}
-body::before{content:none!important;display:none!important;animation:none!important}
-.topbar::before,.topbar::after,.hero-kicker::before{content:none!important;display:none!important}
-#bbtvIntro{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-.auth-brand-tag{display:none!important}
-.logo-icon{width:40px!important;height:40px!important;border-radius:11px!important;object-fit:cover!important;filter:drop-shadow(0 0 8px rgba(229,9,20,.28))!important}
-.auth-brand img{width:66px!important;height:66px!important;object-fit:cover!important;border-radius:14px!important}
-.bbtv-intro-logo{border:0!important;border-radius:14px!important;box-shadow:none!important}
-
-/* TV remote / keyboard directional navigation. Inputs keep their native arrow-key behaviour. */
-@media (min-width:900px){
-  :where(button,a,input,select,textarea,.card,.continue-card,.ai-rec-card,.episode):focus-visible{
-    outline:4px solid #ff2638!important;outline-offset:5px!important;
-    box-shadow:0 0 0 3px rgba(255,38,56,.3),0 0 26px rgba(229,9,20,.7)!important;
-  }
-}
-(function(){ 
-  const focusSelector='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),.card,.continue-card,.ai-rec-card,.episode';
-  const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&el.getAttribute('aria-hidden')!=='true';};
-  document.addEventListener('keydown',e=>{
-    const keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
-    if(!keys.includes(e.key))return;
-    const active=document.activeElement;
-    if(active && (active.tagName==='INPUT'||active.tagName==='TEXTAREA'))return;
-    if(active && active.tagName==='SELECT' && (e.key==='ArrowUp'||e.key==='ArrowDown'))return;
-    const items=[...document.querySelectorAll(focusSelector)].filter(visible);
-    if(!items.length)return;
-    if(!active||active===document.body||!items.includes(active)){items[0].focus();e.preventDefault();return;}
-    const a=active.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
-    let best=null,bestScore=Infinity;
-    for(const el of items){
-      if(el===active)continue;
-      const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=x-ax,dy=y-ay;
-      const primary=e.key==='ArrowRight'?dx:e.key==='ArrowLeft'?-dx:e.key==='ArrowDown'?dy:-dy;
-      if(primary<=4)continue;
-      const secondary=e.key==='ArrowRight'||e.key==='ArrowLeft'?Math.abs(dy):Math.abs(dx);
-      const score=primary+secondary*2.2;
-      if(score<bestScore){bestScore=score;best=el;}
-    }
-    if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'});e.preventDefault();}
-  },true);
-})();
