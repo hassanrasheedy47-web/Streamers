@@ -1040,6 +1040,35 @@ input,select,textarea{max-width:100%}
 #playerOverlay .player-download-btn:focus-visible{outline:3px solid #ff263d;outline-offset:3px}
 @media(max-width:600px){#playerOverlay .player-download-btn{padding:0 10px;font-size:10px}}
 </style>
+
+<style id="bbtv-control-only-lock">
+/* Lock only Back and server switching; leave the viewing surface and other controls active. */
+#playerOverlay.screen-locked .player-tap-catcher{
+  pointer-events:none!important;
+  z-index:10!important;
+}
+#playerOverlay.screen-locked .player-topbar{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:none!important;
+}
+#playerOverlay.screen-locked #playerBack,
+#playerOverlay.screen-locked #playerSourceSelect,
+#playerOverlay.screen-locked #playerNextSource{
+  pointer-events:none!important;
+  opacity:.42!important;
+  filter:grayscale(1)!important;
+  cursor:not-allowed!important;
+}
+#playerOverlay.screen-locked #playerRotateBtn,
+#playerOverlay.screen-locked #playerDownloadBtn,
+#playerOverlay.screen-locked #playerVideo,
+#playerOverlay.screen-locked #playerFrame,
+#playerOverlay.screen-locked #playerUnlockBtn{
+  pointer-events:auto;
+}
+</style>
 </head>
 
 <body>
@@ -2687,13 +2716,29 @@ function setPlayerScreenLocked(locked){
   playerScreenLocked=!!locked;
   const overlay=$("playerOverlay"),toggle=$("playerUnlockBtn");
   overlay.classList.toggle("screen-locked",playerScreenLocked);
+
+  // Lock only navigation/server-selection controls. Keep the video,
+  // touch interaction, Rotate, Download, and the rest of the player usable.
+  const back=$("playerBack");
+  const serverSelect=$("playerSourceSelect");
+  const nextServer=$("playerNextSource");
+  if(back)back.disabled=playerScreenLocked;
+  if(serverSelect)serverSelect.disabled=playerScreenLocked;
+  if(nextServer)nextServer.disabled=playerScreenLocked;
+
   if(toggle){
-    toggle.innerHTML=playerScreenLocked?'🔓 <span>Unlock screen</span>':'🔒 <span>Lock screen</span>';
-    toggle.setAttribute("aria-label",playerScreenLocked?"Unlock player controls":"Lock player controls");
+    toggle.innerHTML=playerScreenLocked?'🔓 <span>Unlock controls</span>':'🔒 <span>Lock controls</span>';
+    toggle.setAttribute("aria-label",playerScreenLocked?"Unlock Back and server controls":"Lock Back and server controls");
     toggle.setAttribute("aria-pressed",String(playerScreenLocked));
   }
-  if(playerScreenLocked){clearTimeout(playerHudTimer);playerHudTimer=null;$("playerTopbar").classList.add("is-hidden");overlay.classList.add("controls-hidden");$("playerBufferTip")?.classList.remove("show");}
-  else{showPlayerHud();}
+  if(playerScreenLocked){
+    clearTimeout(playerHudTimer);
+    playerHudTimer=null;
+    $("playerTopbar").classList.remove("is-hidden");
+    overlay.classList.remove("controls-hidden");
+  }else{
+    showPlayerHud();
+  }
 }
 // The center lock pill can be dragged to a convenient position. A tap toggles lock/unlock.
 (()=>{
