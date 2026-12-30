@@ -2550,6 +2550,21 @@ const PLAYBACK_SOURCES = [
   {name:"Vidora Anime Sub",anime:"https://vidora.ac/anime/{malId}/{ep}/sub"},
   {name:"Vidora Anime Dub",anime:"https://vidora.ac/anime/{malId}/{ep}/dub"}
 ];
+// Keep the player selector in sync with every configured playback source.
+function populatePlaybackSourceSelect(){
+  const select = $("playerSourceSelect");
+  if(!select)return;
+  const selected = Number.isInteger(activePlaybackSource) ? activePlaybackSource : 0;
+  select.replaceChildren(...PLAYBACK_SOURCES.map((source,index)=>{
+    const option=document.createElement("option");
+    option.value=String(index);
+    option.textContent=source.name;
+    return option;
+  }));
+  select.value=String(Math.min(selected,PLAYBACK_SOURCES.length-1));
+}
+populatePlaybackSourceSelect();
+
 let activePlaybackSource = 0;
 let currentPlaybackRequest = null;
 
