@@ -3867,3 +3867,11 @@ html{scroll-behavior:auto!important}
   .hero-content,.genre-motion-backdrop,.bbtv-intro-content,.bbtv-intro-logo{animation:none!important}
 }
 </style>
+
+/* BADBOY TV — remove seasonal Christmas decorations, preserve the existing red/gold colour palette. */
+body::before{content:none!important;display:none!important;animation:none!important}
+#bbtvChristmasDecor,.bbtv-intro-garland{display:none!important;visibility:hidden!important}
+.topbar::before,.topbar::after,.hero-kicker::before{content:none!important;display:none!important}
+.bbtv-light-string,.bbtv-tree,.bbtv-snowman,.bbtv-gifts,.bbtv-side-scene,
+.bbtv-scene-tree,.bbtv-scene-snowman,.bbtv-scene-gift,.bbtv-holly,
+.bbtv-ornament{display:none!important;visibility:hidden!important}
