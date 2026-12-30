@@ -1042,29 +1042,25 @@ input,select,textarea{max-width:100%}
 </style>
 
 <style id="bbtv-control-only-lock">
-/* Lock only Back and server switching; leave the viewing surface and other controls active. */
+/* Locked mode: keep the video and the lock toggle; hide all player overlay controls. */
 #playerOverlay.screen-locked .player-tap-catcher{
   pointer-events:none!important;
   z-index:10!important;
 }
-#playerOverlay.screen-locked .player-topbar{
-  opacity:1!important;
-  visibility:visible!important;
-  pointer-events:auto!important;
-  transform:none!important;
-}
-/* Hide only the navigation and server controls while locked. */
-#playerOverlay.screen-locked #playerBack,
-#playerOverlay.screen-locked #playerSourceSelect,
-#playerOverlay.screen-locked #playerNextSource{
+#playerOverlay.screen-locked .player-topbar,
+#playerOverlay.screen-locked .player-buffer-tip{
   display:none!important;
 }
-#playerOverlay.screen-locked #playerRotateBtn,
-#playerOverlay.screen-locked #playerDownloadBtn,
-#playerOverlay.screen-locked #playerVideo,
-#playerOverlay.screen-locked #playerFrame,
 #playerOverlay.screen-locked #playerUnlockBtn{
-  pointer-events:auto;
+  display:inline-flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  z-index:200!important;
+}
+#playerOverlay.screen-locked #playerVideo,
+#playerOverlay.screen-locked #playerFrame{
+  pointer-events:auto!important;
 }
 </style>
 </head>
