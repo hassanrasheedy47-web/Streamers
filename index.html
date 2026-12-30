@@ -3480,7 +3480,8 @@ async function bbtvPartyPublishPlayback(action){
   const video=bbtvPartyNativeVideo();
   if(!video)return;
   const title=$("playerTitle")?.textContent?.trim()||"";
-  const state={action,position:Number.isFinite(video.currentTime)?video.currentTime:0,paused:video.paused,title,changed_at:new Date().toISOString(),by:currentUser.id};
+  const source=video.currentSrc||video.src||"";
+  const state={action,source,position:Number.isFinite(video.currentTime)?video.currentTime:0,paused:video.paused,title,changed_at:new Date().toISOString(),by:currentUser.id};
   const now=Date.now();
   if(action==="timeupdate"&&now-bbtvPartyLastSentAt<4000)return;
   bbtvPartyLastSentAt=now;
@@ -3489,14 +3490,34 @@ async function bbtvPartyPublishPlayback(action){
 }
 function bbtvPartyApplyPlayback(state){
   if(!state||!currentUser||state.by===currentUser.id)return;
-  const video=bbtvPartyNativeVideo();
-  const title=$("playerTitle")?.textContent?.trim()||"";
-  if(!video||!title||title!==state.title)return;
+  const video=$("playerVideo");
+  const title=String(state.title||"").trim();
+  if(!video||!title)return;
+  const source=String(state.source||"");
+  let safeSource="";
+  try{const parsed=new URL(source);if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")return;safeSource=parsed.href;}catch{return;}
+  const currentSource=video.currentSrc||video.src||"";
+  const sourceChanged=!currentSource||currentSource!==safeSource;
   bbtvPartyApplyingRemote=true;
-  try{
-    if(Number.isFinite(Number(state.position))&&Math.abs(video.currentTime-Number(state.position))>2)video.currentTime=Number(state.position);
-    if(state.paused)video.pause();else video.play().catch(()=>{});
-  }finally{setTimeout(()=>{bbtvPartyApplyingRemote=false;},350);}
+  $("playerTitle").textContent=title;
+  $("playerFrame").src="about:blank";
+  video.hidden=false;
+  $("playerOverlay").classList.add("show");
+  playerActive=true;
+  if(sourceChanged){video.pause();video.src=safeSource;video.load();}
+  const applyPositionAndPlay=()=>{
+    const position=Number(state.position);
+    if(Number.isFinite(position)&&position>=0&&Math.abs(video.currentTime-position)>1.5){
+      try{video.currentTime=position;}catch{}
+    }
+    if(state.paused)video.pause();
+    else video.play().catch(()=>{const tip=$("bbtvPartyNowPlaying");if(tip)tip.textContent="Host is playing. Tap the video once if your browser blocks automatic playback.";});
+    setTimeout(()=>{bbtvPartyApplyingRemote=false;},700);
+  };
+  if(sourceChanged){
+    video.addEventListener("loadedmetadata",applyPositionAndPlay,{once:true});
+    video.addEventListener("error",()=>{bbtvPartyApplyingRemote=false;const tip=$("bbtvPartyNowPlaying");if(tip)tip.textContent="This video source could not be opened on this device. Try another server.";},{once:true});
+  }else applyPositionAndPlay();
 }
 function bbtvPartyBindNativeVideo(){
   const video=$("playerVideo");if(!video||video.dataset.partySyncBound==="1")return;
