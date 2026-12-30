@@ -1004,91 +1004,6 @@ input,select,textarea{max-width:100%}
 }
 
 
-/* BADBOY TV — warm Christmas red colour finish */
-:root{
-  --bg:#16070a;
-  --surface:#210a0f;
-  --surface2:#2b1016;
-  --line:#48202a;
-  --red:#f01828;
-  --red-glow:rgba(240,24,40,.34);
-}
-html,body{background-color:#16070a;}
-body{
-  background-image:radial-gradient(ellipse at 50% -18%,rgba(137,14,29,.30) 0%,rgba(60,8,17,.16) 38%,transparent 72%),
-                   linear-gradient(180deg,#1b080d 0%,#16070a 48%,#100609 100%);
-  background-attachment:fixed;
-}
-
-
-/* FINAL CHRISTMAS PALETTE: RED FIRST — green only in the tree decoration. */
-:root{
-  --bg:#160306!important;
-  --surface:#25070d!important;
-  --surface2:#350a13!important;
-  --red:#ff142b!important;
-  --red-glow:rgba(255,20,43,.48)!important;
-  --line:#641321!important;
-  --text:#fff7f7!important;
-  --muted:#e2bfc4!important;
-  --bbtv-xmas-red:#f0142e!important;
-  --bbtv-xmas-green:#17613d!important;
-  --bbtv-xmas-gold:#ffd477!important;
-}
-html,body{
-  background-color:#160306!important;
-  color:#fff7f7!important;
-}
-body{
-  background-image:
-    radial-gradient(ellipse at 50% -15%,rgba(255,25,55,.34),transparent 58%),
-    radial-gradient(ellipse at 0% 45%,rgba(145,5,28,.22),transparent 42%),
-    linear-gradient(180deg,#30040d 0%,#1d0309 48%,#100206 100%)!important;
-  background-attachment:fixed!important;
-}
-.topbar,.player-topbar,.bottom-nav{
-  background:linear-gradient(100deg,rgba(48,3,13,.98),rgba(91,5,22,.97) 52%,rgba(38,3,12,.98))!important;
-  border-color:rgba(255,190,125,.38)!important;
-}
-.topbar{box-shadow:0 5px 28px rgba(0,0,0,.5),0 1px 0 rgba(255,210,170,.12) inset!important}
-.topbar::before{background:linear-gradient(90deg,#650817,#b10d25,#650817)!important;color:#fff0d1!important}
-.topbar::after{color:#ffe1a8!important}
-.logo-text{color:#fff0e9!important;text-shadow:0 0 16px rgba(255,40,60,.35)!important}
-.logo-text span{-webkit-text-fill-color:#ffbd74!important;background:none!important}
-.logo-badge{background:linear-gradient(135deg,#ff263d,#8e071b)!important;border-color:#ffd18a!important}
-.hero::before{background:linear-gradient(90deg,rgba(48,2,12,.58),transparent 75%),radial-gradient(ellipse at 12% 88%,rgba(205,10,38,.2),transparent 42%)!important}
-.section-heading h2,.logo,.brand{color:#fff0e8!important}
-.section-heading h2::before{background:linear-gradient(#ffd98a,#e51b35)!important}
-.btn-primary,.play-badge{background:linear-gradient(135deg,#ff263d,#a70720)!important;border-color:rgba(255,215,160,.45)!important;color:#fff!important}
-.btn-primary:hover{background:linear-gradient(135deg,#ff5262,#c20c2a)!important}
-.pill,.player-source-select,.player-rotate-btn{border-color:#792032!important}
-.pill.active,.pill[aria-pressed="true"]{background:#a50922!important;border-color:#ffd18a!important;color:#fff!important}
-.card:hover .poster-wrap{border-color:rgba(255,190,125,.7)!important;box-shadow:0 0 0 1px rgba(255,190,125,.4),0 14px 32px rgba(0,0,0,.7)!important}
-.auth-box,.support-card,.profile-card,.ai-panel,.detail-card,.modal-card{background:linear-gradient(145deg,#310811,#190309)!important;border-color:#6c1a2b!important}
-input,textarea,select{accent-color:#ff263d}
-/* Christmas bulbs: red, ruby, warm white and gold; no green bulbs. */
-.bbtv-light-string i:nth-child(4n+1){--bulb:#ff1735!important;background:#ff1735!important;color:#ff1735!important}
-.bbtv-light-string i:nth-child(4n+2){--bulb:#ffd477!important;background:#ffd477!important;color:#ffd477!important}
-.bbtv-light-string i:nth-child(4n+3){--bulb:#fff0d6!important;background:#fff0d6!important;color:#fff0d6!important}
-.bbtv-light-string i:nth-child(4n){--bulb:#c9082b!important;background:#c9082b!important;color:#c9082b!important}
-.bbtv-holly{color:#e8b85e!important;text-shadow:0 0 12px rgba(255,190,90,.5)!important}
-.bbtv-side-scene span{color:#ffd98c!important}
-.bbtv-ornament{color:#ffe1a1!important}
-/* Convert leftover green status accents to festive red; keep the tree emoji green. */
-.icon-button .status-dot,.status-dot,.online-dot{background:#ff263d!important}
-
-
-/* Christmas lights on the opening animation; restore the original BADBOY logo. */
-.bbtv-intro-garland{position:absolute;z-index:1;top:0;left:-3%;width:106%;height:74px;pointer-events:none;border-top:3px solid rgba(235,205,151,.8);border-radius:0 0 50% 50%;filter:drop-shadow(0 3px 8px rgba(0,0,0,.65));}
-.bbtv-intro-garland::before{content:"";position:absolute;top:0;left:0;right:0;height:100%;border-bottom:1px solid rgba(255,255,255,.08);}
-.bbtv-intro-garland i{position:absolute;top:-1px;width:10px;height:18px;border-radius:45% 45% 55% 55%;background:var(--intro-bulb,#ff3348);box-shadow:0 0 8px var(--intro-bulb),0 0 19px var(--intro-bulb),0 5px 4px rgba(0,0,0,.5);animation:bbtvIntroBulb 1.35s ease-in-out infinite alternate;}
-.bbtv-intro-garland i:nth-child(1){left:3%}.bbtv-intro-garland i:nth-child(2){left:8%}.bbtv-intro-garland i:nth-child(3){left:13%}.bbtv-intro-garland i:nth-child(4){left:18%}.bbtv-intro-garland i:nth-child(5){left:23%}.bbtv-intro-garland i:nth-child(6){left:28%}.bbtv-intro-garland i:nth-child(7){left:33%}.bbtv-intro-garland i:nth-child(8){left:38%}.bbtv-intro-garland i:nth-child(9){left:43%}.bbtv-intro-garland i:nth-child(10){left:48%}.bbtv-intro-garland i:nth-child(11){left:53%}.bbtv-intro-garland i:nth-child(12){left:58%}.bbtv-intro-garland i:nth-child(13){left:63%}.bbtv-intro-garland i:nth-child(14){left:68%}.bbtv-intro-garland i:nth-child(15){left:73%}.bbtv-intro-garland i:nth-child(16){left:78%}.bbtv-intro-garland i:nth-child(17){left:83%}.bbtv-intro-garland i:nth-child(18){left:88%}
-.bbtv-intro-garland i:nth-child(4n+1){--intro-bulb:#ff3348}.bbtv-intro-garland i:nth-child(4n+2){--intro-bulb:#ffd36a}.bbtv-intro-garland i:nth-child(4n+3){--intro-bulb:#5ce0a0}.bbtv-intro-garland i:nth-child(4n){--intro-bulb:#70c8ff}
-.bbtv-intro-garland i:nth-child(3n){animation-delay:.45s}.bbtv-intro-garland i:nth-child(3n+1){animation-delay:.9s}
-@keyframes bbtvIntroBulb{from{opacity:.55;filter:brightness(.8);transform:scale(.88)}to{opacity:1;filter:brightness(1.4);transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.bbtv-intro-garland i{animation:none!important}}
-
-
 /* Keep the password reveal control visible while the user focuses and types. */
 .password-field-wrap{position:relative!important;width:100%!important;display:block!important;}
 .password-field-wrap .form-input{display:block!important;width:100%!important;padding-right:58px!important;box-sizing:border-box!important;}
@@ -3407,23 +3322,16 @@ main{transform:none!important;will-change:auto!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
-<style>
-/* Remove seasonal decorations while preserving the red/black palette and existing hero artwork. */
-#bbtvChristmasDecor,.bbtv-light-string,.bbtv-tree,.bbtv-snowman,.bbtv-gifts,
-.bbtv-side-scene,.bbtv-scene-tree,.bbtv-scene-snowman,.bbtv-scene-gift,
-.bbtv-holly,.bbtv-ornament,.bbtv-intro-garland{display:none!important;visibility:hidden!important}
-body::before{content:none!important;display:none!important;animation:none!important}
-.topbar::before,.topbar::after,.hero-kicker::before{content:none!important;display:none!important}
-#bbtvIntro{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+<style id="bbtv-red-brand-and-tv-focus">
 .auth-brand-tag{display:none!important}
-.logo-icon{width:40px!important;height:40px!important;border-radius:11px!important;object-fit:cover!important;filter:drop-shadow(0 0 8px rgba(229,9,20,.28))!important}
+.logo-icon{width:42px!important;height:42px!important;border-radius:12px!important;object-fit:cover!important;filter:drop-shadow(0 0 9px rgba(229,9,20,.35))!important}
 .auth-brand img{width:66px!important;height:66px!important;object-fit:cover!important;border-radius:14px!important}
-.bbtv-intro-logo{border:0!important;border-radius:14px!important;box-shadow:none!important}
+.bbtv-intro-logo{border:1px solid rgba(255,38,61,.5)!important;border-radius:18px!important;box-shadow:0 0 24px rgba(229,9,20,.25)!important}
 @media(min-width:900px){
-  :where(button,a,input,select,textarea,.card,.continue-card,.ai-rec-card,.episode):focus-visible{
-    outline:4px solid #ff2638!important;outline-offset:5px!important;
-    box-shadow:0 0 0 3px rgba(255,38,56,.3),0 0 26px rgba(229,9,20,.7)!important;
-  }
+ :where(button,a,input,select,textarea,.card,.continue-card,.ai-rec-card,.episode):focus-visible{
+  outline:4px solid #ff2638!important;outline-offset:5px!important;
+  box-shadow:0 0 0 3px rgba(255,38,56,.3),0 0 26px rgba(229,9,20,.7)!important;
+ }
 }
 </style>
 <script>
@@ -3462,10 +3370,6 @@ body::before{content:none!important;display:none!important;animation:none!import
 .logo-badge{background:linear-gradient(135deg,#ff263d,#970018)!important;border:1px solid rgba(255,100,120,.45)!important;box-shadow:0 0 12px rgba(255,20,43,.28)!important}
 .auth-brand img,.bbtv-intro-logo{border:1px solid rgba(255,38,61,.5)!important;border-radius:15px!important;box-shadow:0 0 24px rgba(255,20,43,.25)!important}
 </style>
-</body>
-</html>
-
-
 <style id="bbtv-smooth-glass-navigation-finish">
 @media(max-width:1100px){
   html,body{scroll-behavior:auto!important}
@@ -3697,4 +3601,5 @@ html{scroll-behavior:auto!important}
   .hero-content,.genre-motion-backdrop,.bbtv-intro-content,.bbtv-intro-logo{animation:none!important}
 }
 </style>
-
+</body>
+</html>
