@@ -1585,6 +1585,9 @@ input,select,textarea{max-width:100%}
         <option value="8">VidSrc Buzz</option>
       </select>
       <button type="button" class="player-rotate-btn" id="playerNextSource" title="Switch to another server">⇄ Change server</button>
+      <span id="playerTestStatus" class="player-source-label" aria-live="polite">Not tested</span>
+      <button type="button" class="player-rotate-btn" id="playerTestWorks" title="Keep this server and mark it as working">Works</button>
+      <button type="button" class="player-rotate-btn" id="playerTestFails" title="Hide this server from your list">Doesn't work</button>
       <a class="player-rotate-btn player-download-btn" id="playerDownloadBtn" href="#" download hidden aria-label="Download this video">↓ Download</a>
       <button type="button" class="player-rotate-btn" id="playerRotateBtn" title="Landscape / Fullscreen" aria-label="Rotate for Landscape and Fullscreen">
         <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M12 18h.01"></path><path d="M21 8v-3h-3"></path></svg>
@@ -2567,10 +2570,68 @@ const PLAYBACK_SOURCES = [
   {name:"VidLink Anime Sub",anime:"https://vidlink.pro/anime/{malId}/{ep}/sub"},
   {name:"VidLink Anime Dub",anime:"https://vidlink.pro/anime/{malId}/{ep}/dub"},
   {name:"Vidora Anime Sub",anime:"https://vidora.ac/anime/{malId}/{ep}/sub"},
-  {name:"Vidora Anime Dub",anime:"https://vidora.ac/anime/{malId}/{ep}/dub"}
+  {name:"Vidora Anime Dub",anime:"https://vidora.ac/anime/{malId}/{ep}/dub"},
+
+  // Additional movie/TV providers from the user's supplied list that accept a movie database ID.
+  {name:"VidRift",movie:"https://embed.vidrift.net/embed/movie/{id}",tv:"https://embed.vidrift.net/embed/tv/{id}/{s}/{e}"},
+  {name:"Braflix",movie:"https://braflix.dev/embed/movie/{id}",tv:"https://braflix.dev/embed/tv/{id}/{s}/{e}"},
+  {name:"Viduki",movie:"https://www.viduki.net/1/movie/{id}",tv:"https://www.viduki.net/1/tv/{id}/{s}/{e}"}
 ];
 let activePlaybackSource = 0;
 let currentPlaybackRequest = null;
+
+// Server feedback is remembered in this browser. Failed servers are hidden for this user.
+const BBTV_SERVER_PREFS_KEY = "bbtv_server_feedback_v1";
+function readServerPrefs(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(BBTV_SERVER_PREFS_KEY)||'{"hidden":[],"works":[]}')||{};
+    return {hidden:Array.isArray(saved.hidden)?saved.hidden:[],works:Array.isArray(saved.works)?saved.works:[]};
+  }catch(e){return {hidden:[],works:[]};}
+}
+function saveServerPrefs(prefs){
+  try{localStorage.setItem(BBTV_SERVER_PREFS_KEY,JSON.stringify(prefs));return true;}
+  catch(e){toast("Could not save server preference on this device.");return false;}
+}
+function availablePlaybackIndexes(){
+  const hidden=new Set(readServerPrefs().hidden||[]);
+  return PLAYBACK_SOURCES.map((source,index)=>index).filter(index=>!hidden.has(PLAYBACK_SOURCES[index].name));
+}
+function renderPlaybackServerOptions(){
+  const select=$("playerSourceSelect");if(!select)return;
+  const available=availablePlaybackIndexes();
+  select.innerHTML=available.map(index=>{
+    const source=PLAYBACK_SOURCES[index],works=(readServerPrefs().works||[]).includes(source.name);
+    return '<option value="'+index+'">'+escapeHTML(source.name)+(works?' ✓':'')+'</option>';
+  }).join("");
+  if(available.includes(activePlaybackSource))select.value=String(activePlaybackSource);
+}
+function updateServerFeedbackButtons(){
+  const source=PLAYBACK_SOURCES[activePlaybackSource],prefs=readServerPrefs();
+  const works=$("playerTestWorks"),fails=$("playerTestFails"),status=$("playerTestStatus");
+  const confirmed=!!source&&(prefs.works||[]).includes(source.name);
+  if(works)works.textContent=confirmed?"✓ Works":"Works";
+  if(status)status.textContent=confirmed?"Confirmed working":"Not tested";
+  if(fails)fails.textContent="Doesn't work";
+}
+function markCurrentServerWorks(){
+  const source=PLAYBACK_SOURCES[activePlaybackSource];if(!source)return;
+  const prefs=readServerPrefs();prefs.hidden=(prefs.hidden||[]).filter(name=>name!==source.name);
+  if(!(prefs.works||[]).includes(source.name))prefs.works.push(source.name);
+  if(saveServerPrefs(prefs)){renderPlaybackServerOptions();updateServerFeedbackButtons();toast(source.name+" saved as working.");}
+}
+function markCurrentServerFailed(){
+  const source=PLAYBACK_SOURCES[activePlaybackSource];if(!source)return;
+  const prefs=readServerPrefs();
+  if(!prefs.hidden.includes(source.name))prefs.hidden.push(source.name);
+  prefs.works=(prefs.works||[]).filter(name=>name!==source.name);
+  if(!saveServerPrefs(prefs))return;
+  const available=availablePlaybackIndexes();
+  renderPlaybackServerOptions();
+  if(!available.length){toast("All servers are hidden. Clear this site's browser data to reset them.");return;}
+  const next=available.find(index=>index>activePlaybackSource)??available[0];
+  toast(source.name+" removed from your server list.");
+  switchPlaybackSource(next);
+}
 
 // Keep the player selector in sync with every configured playback source.
 function populatePlaybackSourceSelect(){
@@ -2592,6 +2653,7 @@ function buildPlaybackUrl(sourceIndex, type, id, season, episode){
   const template = type === "tv" ? source.tv : source.movie;
   return template
     .replaceAll("{id}", encodeURIComponent(id))
+    .replaceAll("{tmdb}", encodeURIComponent(id))
     .replaceAll("{s}", encodeURIComponent(season || 1))
     .replaceAll("{e}", encodeURIComponent(episode || 1));
 }
@@ -2601,8 +2663,15 @@ function buildVidlinkUrl(type, id, season, episode){
 }
 function switchPlaybackSource(index){
   if(!currentPlaybackRequest)return;
-  activePlaybackSource = (index + PLAYBACK_SOURCES.length) % PLAYBACK_SOURCES.length;
+  const available=availablePlaybackIndexes();
+  if(!available.length)return;
+  if(!available.includes(index)){
+    const currentPos=available.indexOf(activePlaybackSource);
+    activePlaybackSource=available[(currentPos+1+available.length)%available.length];
+  }else activePlaybackSource=index;
   const source = PLAYBACK_SOURCES[activePlaybackSource];
+  renderPlaybackServerOptions();
+  updateServerFeedbackButtons();
   const select = $("playerSourceSelect");
   if(select)select.value = String(activePlaybackSource);
   const playerFrame = $("playerFrame");
@@ -2649,8 +2718,11 @@ function togglePlayerHud(){
 
 function playItem(item,type,season=1,episode=1){
   if(!item)return;
-  activePlaybackSource = 0; // Always start new titles on the main server.
+  const available=availablePlaybackIndexes();
+  activePlaybackSource = available.includes(0)?0:(available[0]??0); // Start on the first server not hidden by this user.
   currentPlaybackRequest = {id:item.id,type,season,episode};
+  renderPlaybackServerOptions();
+  updateServerFeedbackButtons();
   const url = buildPlaybackUrl(activePlaybackSource,type,item.id,season,episode);
   const selectedSource = PLAYBACK_SOURCES[activePlaybackSource] || PLAYBACK_SOURCES[0];
   $("playerFrame").setAttribute("allow", selectedSource.name === "EmbedMaster"
@@ -2731,8 +2803,11 @@ $("playerSourceSelect")?.addEventListener("change", e=>{
   if(Number.isInteger(chosen))switchPlaybackSource(chosen);
 });
 $("playerNextSource")?.addEventListener("click",()=>{
-  switchPlaybackSource(activePlaybackSource + 1);
+  const available=availablePlaybackIndexes(),pos=available.indexOf(activePlaybackSource);
+  if(available.length)switchPlaybackSource(available[(pos+1+available.length)%available.length]);
 });
+$("playerTestWorks")?.addEventListener("click",markCurrentServerWorks);
+$("playerTestFails")?.addEventListener("click",markCurrentServerFailed);
 
 
 const playerTapCatcher = $("playerTapCatcher");
@@ -2748,9 +2823,12 @@ function setPlayerScreenLocked(locked){
   const back=$("playerBack");
   const serverSelect=$("playerSourceSelect");
   const nextServer=$("playerNextSource");
+  const testWorks=$("playerTestWorks"),testFails=$("playerTestFails");
   if(back)back.disabled=playerScreenLocked;
   if(serverSelect)serverSelect.disabled=playerScreenLocked;
   if(nextServer)nextServer.disabled=playerScreenLocked;
+  if(testWorks)testWorks.disabled=playerScreenLocked;
+  if(testFails)testFails.disabled=playerScreenLocked;
 
   if(toggle){
     toggle.innerHTML=playerScreenLocked?'🔓 <span>Unlock controls</span>':'🔒 <span>Lock controls</span>';
