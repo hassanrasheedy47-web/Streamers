@@ -2,7 +2,7 @@ name: Build BADBOY TV APK
 
 on:
   push:
-    branches: [badboytv-app-updates]
+    branches: [main, badboytv-app-updates]
     paths:
       - 'app/**'
       - '.github/workflows/build-apk.yml'
@@ -55,11 +55,11 @@ jobs:
 
       - name: Publish APK to the preview website branch
         run: |
-          git fetch origin badboytv-app-updates
-          git checkout -B badboytv-app-updates origin/badboytv-app-updates
+          git fetch origin ${GITHUB_REF_NAME}
+          git checkout -B ${GITHUB_REF_NAME} origin/${GITHUB_REF_NAME}
           cp /tmp/BADBOY-TV.apk BADBOY-TV.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add BADBOY-TV.apk
           git commit -m "Publish latest BADBOY TV APK for website download" || exit 0
-          git push origin HEAD:badboytv-app-updates
+          git push origin HEAD:${GITHUB_REF_NAME}
