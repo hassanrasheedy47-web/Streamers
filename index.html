@@ -1208,6 +1208,106 @@ input,textarea,select{accent-color:#ff263d}
 .password-field-wrap .password-visibility-btn:hover,.password-field-wrap .password-visibility-btn:focus-visible{background:rgba(128,128,128,.14)!important;}
 .password-field-wrap .password-visibility-btn svg{display:block!important;width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;}
 
+
+/* BADBOY TV premium visual refinement — navigation and glass controls intentionally untouched. */
+:root{
+  --bbtv-bg:#100609;
+  --bbtv-panel:#1a0b10;
+  --bbtv-panel-raised:#241016;
+  --bbtv-border:rgba(255,255,255,.085);
+  --bbtv-soft-shadow:0 18px 48px rgba(0,0,0,.34);
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -14%,rgba(151,16,34,.20),transparent 46%),
+    linear-gradient(180deg,#100609 0%,#13070b 48%,#0d0608 100%);
+}
+main{max-width:1680px}
+.hero{
+  border-bottom:1px solid rgba(255,255,255,.06);
+  box-shadow:inset 0 -70px 90px -75px rgba(229,9,20,.22);
+}
+.hero::before{
+  background:
+    linear-gradient(90deg,rgba(8,5,7,.97) 0%,rgba(8,5,7,.72) 42%,rgba(8,5,7,.12) 100%),
+    linear-gradient(0deg,#100609 0%,rgba(16,6,9,.32) 38%,rgba(16,6,9,.08) 100%);
+}
+.hero-content{padding-top:clamp(32px,5vw,68px);padding-bottom:clamp(34px,5vw,64px)}
+.hero-kicker{letter-spacing:2.8px;text-shadow:0 0 18px rgba(229,9,20,.35)}
+.hero h1{letter-spacing:-1.6px;max-width:850px}
+.hero p{color:rgba(255,255,255,.78);max-width:570px}
+.section{padding-top:clamp(24px,3vw,38px);padding-bottom:10px}
+.section-heading{margin-bottom:19px}
+.section-heading h2{letter-spacing:-.55px}
+.section-heading h2::before{box-shadow:0 0 12px rgba(229,9,20,.42)}
+.grid{gap:22px 16px}
+.poster-wrap{
+  border-radius:13px;
+  border-color:rgba(255,255,255,.075);
+  background:linear-gradient(145deg,#25151a,#12090c);
+  box-shadow:0 7px 22px rgba(0,0,0,.22);
+}
+.card:hover .poster-wrap{
+  border-color:rgba(229,9,20,.72);
+  box-shadow:0 18px 34px rgba(0,0,0,.52),0 0 22px rgba(229,9,20,.16);
+}
+.card-title{font-size:14px;letter-spacing:-.12px}
+.card-meta{color:#a49a9d}
+.rating{border-radius:7px;background:rgba(12,7,9,.88)}
+.tabs{padding-bottom:16px}
+.pill{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.10);transition:background .2s,border-color .2s,transform .2s}
+.pill:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+.pill.active{background:var(--red);border-color:var(--red)}
+.brand{
+  border-color:rgba(255,255,255,.09);
+  background:linear-gradient(145deg,rgba(48,25,32,.9),rgba(17,9,12,.96));
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.brand:hover,.brand.active{border-color:rgba(229,9,20,.72);box-shadow:0 12px 28px rgba(0,0,0,.38),0 0 18px rgba(229,9,20,.12)}
+.genre-motion-banner{
+  border-color:rgba(255,255,255,.11);
+  box-shadow:var(--bbtv-soft-shadow);
+}
+.page-header{padding-top:36px}
+.page-header h1{letter-spacing:-.8px}
+.profile-banner{
+  background:linear-gradient(125deg,rgba(54,19,29,.88),rgba(20,10,14,.96) 60%,rgba(26,12,17,.96));
+  border-color:rgba(255,255,255,.10);
+  box-shadow:var(--bbtv-soft-shadow);
+}
+.skeleton{background:linear-gradient(100deg,#1a0d11 20%,#2a151c 45%,#1a0d11 70%);background-size:220% 100%}
+.empty{color:#b8aaae}
+@media(min-width:1200px){
+  .grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:24px 18px}
+  .hero-content{padding-left:5.5%}
+}
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px}
+}
+@media(max-width:600px){
+  .hero{height:clamp(390px,72vh,560px);min-height:390px}
+  .hero::before{
+    background:
+      linear-gradient(0deg,#100609 0%,rgba(10,5,7,.72) 36%,rgba(10,5,7,.20) 100%),
+      linear-gradient(90deg,rgba(8,5,7,.46),rgba(8,5,7,.08));
+  }
+  .hero-content{padding:30px 5% 34px}
+  .hero h1{font-size:clamp(30px,9vw,44px);letter-spacing:-1px}
+  .hero p{font-size:13px;line-height:1.55;-webkit-line-clamp:3}
+  .section{padding-left:4.5%;padding-right:4.5%;padding-top:23px}
+  .section-heading h2{font-size:18px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px 10px}
+  .poster-wrap{border-radius:10px}
+  .card-title{font-size:12.5px;margin-top:7px}
+  .card-meta{font-size:10.5px}
+  .brand{flex-basis:138px;height:78px}
+  .page-header{padding:25px 4.5% 8px}
+  .profile-banner{margin:18px 4.5% 8px;padding:18px;border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .card,.poster-wrap,.poster-wrap img,.genre-motion-backdrop,.hero-content{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 
