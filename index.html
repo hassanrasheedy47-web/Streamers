@@ -2688,8 +2688,43 @@ function playItem(item,type,season=1,episode=1){
   if(currentUser)loadContinueWatching();
 }
 
-$("playerDownloadBtn")?.addEventListener("click",e=>{
-  if($("playerDownloadBtn").hidden||!$("playerDownloadBtn").href||$("playerDownloadBtn").getAttribute("href")==="#"){e.preventDefault();toast("A download file is not available for this title.");}
+$("playerDownloadBtn")?.addEventListener("click",async e=>{
+  const button=$("playerDownloadBtn");
+  const url=button?.getAttribute("href");
+  if(!button||button.hidden||!url||url==="#"){
+    e.preventDefault();
+    toast("This server has not provided a direct download file.");
+    return;
+  }
+  // Download only a direct file URL supplied by the licensed playback item.
+  // Fetch-to-blob makes the download attribute work on more cross-origin hosts
+  // that explicitly allow CORS; it does not extract media from embedded players.
+  e.preventDefault();
+  if(button.dataset.downloading==="true")return;
+  button.dataset.downloading="true";
+  const oldLabel=button.textContent;
+  button.textContent="Preparing download…";
+  try{
+    const response=await fetch(url,{method:"GET",mode:"cors",credentials:"omit"});
+    if(!response.ok)throw new Error("Download request failed ("+response.status+").");
+    const blob=await response.blob();
+    if(!blob.size)throw new Error("The download file was empty.");
+    const objectUrl=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=objectUrl;
+    link.download=button.download||"BADBOY-TV-video";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+    toast("Download started.");
+  }catch(error){
+    console.warn("BADBOY TV download:",error);
+    toast("This host blocks browser downloads. Try its own download option if available.");
+  }finally{
+    button.dataset.downloading="false";
+    button.textContent=oldLabel;
+  }
 });
 $("playerSourceSelect")?.addEventListener("change", e=>{
   const chosen = Number(e.target.value);
