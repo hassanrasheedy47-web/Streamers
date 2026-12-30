@@ -1031,6 +1031,14 @@ input,select,textarea{max-width:100%}
 @media(prefers-reduced-motion:reduce){#bbtvIntro *,#bbtvIntro:before{animation:none!important;transition:none!important}}
 </style>
 
+<style id="bbtv-native-licensed-player">
+#playerOverlay .bbtv-native-video{object-fit:contain;background:#000;z-index:2}
+#playerOverlay .bbtv-native-video[hidden]{display:none!important}
+#playerOverlay .player-download-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+#playerOverlay .player-download-btn[hidden]{display:none!important}
+#playerOverlay .player-download-btn:focus-visible{outline:3px solid #ff263d;outline-offset:3px}
+@media(max-width:600px){#playerOverlay .player-download-btn{padding:0 10px;font-size:10px}}
+</style>
 </head>
 
 <body>
@@ -1555,6 +1563,7 @@ input,select,textarea{max-width:100%}
         <option value="8">VidSrc Buzz</option>
       </select>
       <button type="button" class="player-rotate-btn" id="playerNextSource" title="Switch to another server">⇄ Change server</button>
+      <a class="player-rotate-btn player-download-btn" id="playerDownloadBtn" href="#" download hidden aria-label="Download this video">↓ Download</a>
       <button type="button" class="player-rotate-btn" id="playerRotateBtn" title="Landscape / Fullscreen" aria-label="Rotate for Landscape and Fullscreen">
         <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M12 18h.01"></path><path d="M21 8v-3h-3"></path></svg>
         <span>Rotate</span>
@@ -1563,6 +1572,7 @@ input,select,textarea{max-width:100%}
   </div>
 
   <div class="player-tap-catcher" id="playerTapCatcher" aria-label="Tap to show player controls"></div>
+  <video class="player-frame bbtv-native-video" id="playerVideo" controls playsinline webkit-playsinline preload="metadata" hidden></video>
   <iframe
     class="player-frame"
     id="playerFrame"
@@ -2606,6 +2616,9 @@ function playItem(item,type,season=1,episode=1){
   if(currentUser)loadContinueWatching();
 }
 
+$("playerDownloadBtn")?.addEventListener("click",e=>{
+  if($("playerDownloadBtn").hidden||!$("playerDownloadBtn").href||$("playerDownloadBtn").getAttribute("href")==="#"){e.preventDefault();toast("A download file is not available for this title.");}
+});
 $("playerSourceSelect")?.addEventListener("change", e=>{
   const chosen = Number(e.target.value);
   if(Number.isInteger(chosen))switchPlaybackSource(chosen);
@@ -2692,6 +2705,8 @@ function closePlayer(fromPopState=false){
   $("playerTopbar").classList.remove("autohide","is-hidden");
   $("playerOverlay").classList.remove("controls-hidden","show");
   $("playerFrame").src="about:blank";
+  stopNativePlayer();setLicensedDownload("", "");
+  $("playerSourceSelect").hidden=false;$("playerNextSource").hidden=false;
   // Return to the same title details view that launched playback.
   if(currentItem) $("detailOverlay").classList.add("show");
 
@@ -3064,24 +3079,46 @@ async function openCustomTitle(item){if(!item)return;currentCatalogItem=item;cur
  $("detailTitle").textContent=item.title;$("detailDescription").textContent=item.description||"A BADBOY TV curated title.";$("detailSub").textContent=`${item.release_year||""} · ${item.media_type==="tv"?"TV Show":"Movie"}`;$("detailBanner").style.backgroundImage=item.poster_path?`url("${item.poster_path}")`:"none";$("detailSave").textContent="Custom title";$("detailSave").disabled=true;$("detailOverlay").classList.add("show");
  $("detailPlay").onclick=()=>{if(item.playback_url){playLicensedUrl(item);}else{toast("No licensed playback URL has been added for this title yet.");}};
 }
+function isDirectVideoFile(url){
+  try{const u=new URL(url);return /\\.(mp4|webm|ogv|ogg|m4v)(?:$|[?#])/i.test(u.pathname+u.search);}
+  catch{return false;}
+}
+function setLicensedDownload(url,title){
+  const button=$("playerDownloadBtn");
+  if(!button)return;
+  if(!url){button.hidden=true;button.removeAttribute("href");return;}
+  button.href=url;
+  button.download=(String(title||"BADBOY-TV").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"")||"BADBOY-TV")+".mp4";
+  button.hidden=false;
+}
+function stopNativePlayer(){
+  const video=$("playerVideo");
+  if(!video)return;
+  video.pause();video.removeAttribute("src");video.load();video.hidden=true;
+}
 function playLicensedUrl(item){
   const url=item.playback_url;
-  try{const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error();}
+  let parsed;
+  try{parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error();}
   catch{toast("That playback URL is invalid.");return;}
   if(!playerActive){history.pushState({...history.state,badboyTvPlayer:true},"",location.href);playerHistoryEntry=true;}
-  $("playerTitle").textContent=item.title;
-  $("playerFrame").src=url;
-  $("playerOverlay").classList.add("show");
-  playerActive=true;
-  setPlayerScreenLocked(false);
-  $("playerBufferTip").classList.remove("show");
-  clearTimeout(playerBufferTipHideTimer);
-  clearTimeout(playerBufferTipTimer);
-  // Embedded providers do not expose reliable buffering events across origins;
-  // show a helpful fallback if playback has not settled after a short wait.
+  $("playerTitle").textContent=item.title||"Now Playing";
+  const video=$("playerVideo"),frame=$("playerFrame");
+  const directVideo=/\\.(mp4|webm|ogv|ogg|m4v|m3u8)(?:$|[?#])/i.test(parsed.pathname+parsed.search);
+  frame.src="about:blank";stopNativePlayer();
+  if(directVideo){
+    video.hidden=false;video.src=parsed.href;video.load();
+    video.play().catch(()=>toast("Press Play in the video controls to start playback."));
+    setLicensedDownload(item.download_url||(isDirectVideoFile(parsed.href)?parsed.href:""),item.title);
+  }else{
+    video.hidden=true;frame.src=parsed.href;setLicensedDownload(item.download_url||"",item.title);
+  }
+  $("playerSourceSelect").hidden=true;$("playerNextSource").hidden=true;
+  $("playerOverlay").classList.add("show");playerActive=true;
+  setPlayerScreenLocked(false);$("playerBufferTip").classList.remove("show");
+  clearTimeout(playerBufferTipHideTimer);clearTimeout(playerBufferTipTimer);
   playerBufferTipTimer=setTimeout(()=>{showPlayerBufferTip();},22000);
-  showPlayerHud();
-  recordPlay(item);
+  showPlayerHud();recordPlay(item);
 }
 function posterImageUrl(path){
   if(!path)return "";
