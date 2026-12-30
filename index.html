@@ -1585,6 +1585,9 @@ input,select,textarea{max-width:100%}
         <option value="8">VidSrc Buzz</option>
       </select>
       <button type="button" class="player-rotate-btn" id="playerNextSource" title="Switch to another server">⇄ Change server</button>
+      <span id="playerTestStatus" class="player-source-label" aria-live="polite">Not tested</span>
+      <button type="button" class="player-rotate-btn" id="playerTestWorks" title="Record that this server plays this title">Works</button>
+      <button type="button" class="player-rotate-btn" id="playerTestFails" title="Record that this server does not play this title">Doesn't work</button>
       <a class="player-rotate-btn player-download-btn" id="playerDownloadBtn" href="#" download hidden aria-label="Download this video">↓ Download</a>
       <button type="button" class="player-rotate-btn" id="playerRotateBtn" title="Landscape / Fullscreen" aria-label="Rotate for Landscape and Fullscreen">
         <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M12 18h.01"></path><path d="M21 8v-3h-3"></path></svg>
@@ -2572,6 +2575,33 @@ const PLAYBACK_SOURCES = [
 let activePlaybackSource = 0;
 let currentPlaybackRequest = null;
 
+// Manual test results are stored per title, episode, and provider on this device.
+const BBTV_SERVER_TESTS_KEY = "bbtv_server_test_results_v1";
+function bbtvPlaybackTestKey(){
+  if(!currentPlaybackRequest)return "";
+  const source=PLAYBACK_SOURCES[activePlaybackSource];
+  return [currentPlaybackRequest.type,currentPlaybackRequest.id,currentPlaybackRequest.season||1,currentPlaybackRequest.episode||1,source?.name||activePlaybackSource].join("|");
+}
+function bbtvReadPlaybackTests(){
+  try{return JSON.parse(localStorage.getItem(BBTV_SERVER_TESTS_KEY)||"{}")||{};}catch(e){return {};}
+}
+function bbtvUpdatePlaybackTestUI(){
+  const key=bbtvPlaybackTestKey(),tests=bbtvReadPlaybackTests(),status=key&&tests[key]?tests[key].status:"";
+  const label=$("playerTestStatus");
+  if(label)label.textContent=status==="works"?"Saved: Works":status==="fails"?"Saved: Doesn't work":"Not tested";
+  const works=$("playerTestWorks"),fails=$("playerTestFails");
+  if(works)works.setAttribute("aria-pressed",String(status==="works"));
+  if(fails)fails.setAttribute("aria-pressed",String(status==="fails"));
+}
+function bbtvSavePlaybackTest(status){
+  const key=bbtvPlaybackTestKey();if(!key)return;
+  const tests=bbtvReadPlaybackTests();
+  tests[key]={status:status,updatedAt:Date.now(),server:PLAYBACK_SOURCES[activePlaybackSource]?.name||"",title:$("playerTitle")?.textContent||""};
+  try{localStorage.setItem(BBTV_SERVER_TESTS_KEY,JSON.stringify(tests));}catch(e){toast("Could not save the test result on this device.");return;}
+  bbtvUpdatePlaybackTestUI();
+  toast(status==="works"?"Saved: this server works for this title.":"Saved: this server did not work for this title.");
+}
+
 // Keep the player selector in sync with every configured playback source.
 function populatePlaybackSourceSelect(){
   const select = $("playerSourceSelect");
@@ -2623,6 +2653,7 @@ function switchPlaybackSource(index){
   clearTimeout(playerBufferTipHideTimer);
   clearTimeout(playerBufferTipTimer);
   playerBufferTipTimer=setTimeout(()=>{showPlayerBufferTip();},22000);
+  bbtvUpdatePlaybackTestUI();
   showPlayerHud();
 }
 
@@ -2669,6 +2700,7 @@ function playItem(item,type,season=1,episode=1){
   $("playerTitle").textContent = type === "tv"
     ? `${titleOf(item)} — S${season} E${episode}`
     : `${titleOf(item)} ${yearOf(item) ? "("+yearOf(item)+")" : ""}`;
+  bbtvUpdatePlaybackTestUI();
 
   lastScrollPosition=window.scrollY;
   $("detailOverlay").classList.remove("show");
@@ -2733,6 +2765,8 @@ $("playerSourceSelect")?.addEventListener("change", e=>{
 $("playerNextSource")?.addEventListener("click",()=>{
   switchPlaybackSource(activePlaybackSource + 1);
 });
+$("playerTestWorks")?.addEventListener("click",()=>bbtvSavePlaybackTest("works"));
+$("playerTestFails")?.addEventListener("click",()=>bbtvSavePlaybackTest("fails"));
 
 
 const playerTapCatcher = $("playerTapCatcher");
@@ -2748,9 +2782,12 @@ function setPlayerScreenLocked(locked){
   const back=$("playerBack");
   const serverSelect=$("playerSourceSelect");
   const nextServer=$("playerNextSource");
+  const testWorks=$("playerTestWorks"),testFails=$("playerTestFails");
   if(back)back.disabled=playerScreenLocked;
   if(serverSelect)serverSelect.disabled=playerScreenLocked;
   if(nextServer)nextServer.disabled=playerScreenLocked;
+  if(testWorks)testWorks.disabled=playerScreenLocked;
+  if(testFails)testFails.disabled=playerScreenLocked;
 
   if(toggle){
     toggle.innerHTML=playerScreenLocked?'🔓 <span>Unlock controls</span>':'🔒 <span>Lock controls</span>';
