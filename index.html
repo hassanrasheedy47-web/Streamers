@@ -3514,7 +3514,7 @@ function bbtvPartyApplyPlayback(state){
     else video.play().catch(()=>{const tip=$("bbtvPartyNowPlaying");if(tip)tip.textContent="Host is playing. Tap the video once if your browser blocks automatic playback.";});
     setTimeout(()=>{bbtvPartyApplyingRemote=false;},700);
   };
-  if(sourceChanged&&!video.readyState){
+  if(sourceChanged){
     video.addEventListener("loadedmetadata",applyPositionAndPlay,{once:true});
     video.addEventListener("error",()=>{bbtvPartyApplyingRemote=false;const tip=$("bbtvPartyNowPlaying");if(tip)tip.textContent="This video source could not be opened on this device. Try another server.";},{once:true});
   }else applyPositionAndPlay();
