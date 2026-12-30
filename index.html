@@ -1576,12 +1576,10 @@ input,select,textarea{max-width:100%}
     <div class="player-controls">
       <label class="player-source-label" for="playerSourceSelect">Server</label>
       <select id="playerSourceSelect" class="player-source-select" aria-label="Choose playback server">
-        <option value="0" selected>VidNest</option>
         <option value="1">VidCore</option>
         <option value="2">VidFast</option>
         <option value="3">EmbedMaster</option>
         <option value="4">Vidora</option>
-        <option value="5">VidNest fun</option>
         <option value="6">EmbedWave</option>
         <option value="7">Vidlink</option>
         <option value="8">VidSrc Buzz</option>
@@ -2527,12 +2525,10 @@ async function loadEpisodes(id,season){
 ========================= */
 
 const PLAYBACK_SOURCES = [
-  {name:"VidNest", movie:"https://vidnest.pro/movie/{id}", tv:"https://vidnest.pro/tv/{id}/{s}/{e}"},
   {name:"VidCore", movie:"https://vidcore.io/movie/{id}", tv:"https://vidcore.io/tv/{id}/{s}/{e}"},
   {name:"VidFast", movie:"https://vidfast.pro/movie/{id}", tv:"https://vidfast.pro/tv/{id}/{s}/{e}"},
   {name:"EmbedMaster", movie:"https://embedmaster.link/movie/{id}", tv:"https://embedmaster.link/tv/{id}/{s}/{e}"},
   {name:"Vidora", movie:"https://vidora.ac/movie/{id}", tv:"https://vidora.ac/tv/{id}/{s}/{e}"},
-  {name:"VidNest fun", movie:"https://vidnest.fun/movie/{id}", tv:"https://vidnest.fun/tv/{id}/{s}/{e}"},
   {name:"EmbedWave", movie:"https://embedwave.cc/embed/movie/{id}", tv:"https://embedwave.cc/embed/tv/{id}/{s}/{e}"},
   {name:"Vidlink", movie:"https://vidlink.pro/movie/{id}?primaryColor=e50914&autoplay=true", tv:"https://vidlink.pro/tv/{id}/{s}/{e}?primaryColor=e50914&autoplay=true"},
   {name:"VidSrc Buzz", movie:"https://vidsrc.buzz/embed/movie/{id}", tv:"https://vidsrc.buzz/embed/tv/{id}/{s}/{e}"},
@@ -2600,7 +2596,8 @@ function buildPlaybackUrl(sourceIndex, type, id, season, episode){
     .replaceAll("{e}", encodeURIComponent(episode || 1));
 }
 function buildVidlinkUrl(type, id, season, episode){
-  return buildPlaybackUrl(7, type, id, season, episode);
+  const vidlinkIndex = PLAYBACK_SOURCES.findIndex(source => source.name === "Vidlink");
+  return buildPlaybackUrl(vidlinkIndex >= 0 ? vidlinkIndex : 0, type, id, season, episode);
 }
 function switchPlaybackSource(index){
   if(!currentPlaybackRequest)return;
