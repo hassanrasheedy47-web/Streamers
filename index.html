@@ -3079,16 +3079,20 @@ async function openCustomTitle(item){if(!item)return;currentCatalogItem=item;cur
  $("detailTitle").textContent=item.title;$("detailDescription").textContent=item.description||"A BADBOY TV curated title.";$("detailSub").textContent=`${item.release_year||""} · ${item.media_type==="tv"?"TV Show":"Movie"}`;$("detailBanner").style.backgroundImage=item.poster_path?`url("${item.poster_path}")`:"none";$("detailSave").textContent="Custom title";$("detailSave").disabled=true;$("detailOverlay").classList.add("show");
  $("detailPlay").onclick=()=>{if(item.playback_url){playLicensedUrl(item);}else{toast("No licensed playback URL has been added for this title yet.");}};
 }
-function isDirectVideoFile(url){
-  try{const u=new URL(url);return /\.(mp4|webm|ogv|ogg|m4v)(?:$|[?#])/i.test(u.pathname+u.search);}
-  catch{return false;}
+function videoFileExtension(url){
+  try{
+    const path=new URL(url).pathname.toLowerCase();
+    return [".mp4",".webm",".ogv",".ogg",".m4v"].find(ext=>path.endsWith(ext))||"";
+  }catch{return "";}
 }
+function isDirectVideoFile(url){return !!videoFileExtension(url);}
 function setLicensedDownload(url,title){
   const button=$("playerDownloadBtn");
   if(!button)return;
   if(!url){button.hidden=true;button.removeAttribute("href");return;}
   button.href=url;
-  button.download=(String(title||"BADBOY-TV").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"")||"BADBOY-TV")+(String(url).match(/\\.(mp4|webm|ogv|ogg|m4v)(?:$|[?#])/i)?.[1]||"mp4");
+  const ext=videoFileExtension(url)||".mp4";
+  button.download=(String(title||"BADBOY-TV").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"")||"BADBOY-TV")+ext;
   button.hidden=false;
 }
 function stopNativePlayer(){
@@ -3104,7 +3108,7 @@ function playLicensedUrl(item){
   if(!playerActive){history.pushState({...history.state,badboyTvPlayer:true},"",location.href);playerHistoryEntry=true;}
   $("playerTitle").textContent=item.title||"Now Playing";
   const video=$("playerVideo"),frame=$("playerFrame");
-  const directVideo=/\.(mp4|webm|ogv|ogg|m4v|m3u8)(?:$|[?#])/i.test(parsed.pathname+parsed.search);
+  const directVideo=!!videoFileExtension(parsed.href)||parsed.pathname.toLowerCase().endsWith(".m3u8");
   frame.src="about:blank";stopNativePlayer();
   if(directVideo){
     video.hidden=false;video.src=parsed.href;video.load();
