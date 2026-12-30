@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: badboytv-apk-build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,21 +42,24 @@ jobs:
       - name: Build APK
         run: gradle assembleDebug
 
-      - name: Prepare website download
-        run: cp app/build/outputs/apk/debug/app-debug.apk BADBOY-TV.apk
+      - name: Prepare APK for the website
+        run: cp app/build/outputs/apk/debug/app-debug.apk /tmp/BADBOY-TV.apk
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: BADBOY-TV-APK
-          path: BADBOY-TV.apk
+          path: /tmp/BADBOY-TV.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish APK file to preview branch
+      - name: Publish APK to the preview website branch
         run: |
+          git fetch origin badboytv-app-updates
+          git checkout -B badboytv-app-updates origin/badboytv-app-updates
+          cp /tmp/BADBOY-TV.apk BADBOY-TV.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add BADBOY-TV.apk
-          git commit -m "Publish updated BADBOY TV APK for website download" || exit 0
-          git push
+          git commit -m "Publish latest BADBOY TV APK for website download" || exit 0
+          git push origin HEAD:badboytv-app-updates
