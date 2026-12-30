@@ -1,0 +1,65 @@
+name: Build BADBOY TV APK
+
+on:
+  push:
+    branches: [badboytv-app-updates]
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-apk.yml'
+      - 'assets/badboytv-icon.svg'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: badboytv-apk-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android SDK licences and install packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Prepare APK for the website
+        run: cp app/build/outputs/apk/debug/app-debug.apk /tmp/BADBOY-TV.apk
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BADBOY-TV-APK
+          path: /tmp/BADBOY-TV.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK to the preview website branch
+        run: |
+          git fetch origin badboytv-app-updates
+          git checkout -B badboytv-app-updates origin/badboytv-app-updates
+          cp /tmp/BADBOY-TV.apk BADBOY-TV.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add BADBOY-TV.apk
+          git commit -m "Publish latest BADBOY TV APK for website download" || exit 0
+          git push origin HEAD:badboytv-app-updates
