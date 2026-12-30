@@ -6,8 +6,8 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:label="BADBOY TV"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@drawable/badboytv_icon"
+        android:roundIcon="@drawable/badboytv_icon"
         android:banner="@drawable/tv_banner"
         android:theme="@style/AppTheme"
         android:supportsRtl="true">
