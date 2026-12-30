@@ -1053,13 +1053,11 @@ input,select,textarea{max-width:100%}
   pointer-events:auto!important;
   transform:none!important;
 }
+/* Hide only the navigation and server controls while locked. */
 #playerOverlay.screen-locked #playerBack,
 #playerOverlay.screen-locked #playerSourceSelect,
 #playerOverlay.screen-locked #playerNextSource{
-  pointer-events:none!important;
-  opacity:.42!important;
-  filter:grayscale(1)!important;
-  cursor:not-allowed!important;
+  display:none!important;
 }
 #playerOverlay.screen-locked #playerRotateBtn,
 #playerOverlay.screen-locked #playerDownloadBtn,
