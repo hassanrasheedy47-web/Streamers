@@ -3080,7 +3080,7 @@ async function openCustomTitle(item){if(!item)return;currentCatalogItem=item;cur
  $("detailPlay").onclick=()=>{if(item.playback_url){playLicensedUrl(item);}else{toast("No licensed playback URL has been added for this title yet.");}};
 }
 function isDirectVideoFile(url){
-  try{const u=new URL(url);return /\\.(mp4|webm|ogv|ogg|m4v)(?:$|[?#])/i.test(u.pathname+u.search);}
+  try{const u=new URL(url);return /\.(mp4|webm|ogv|ogg|m4v)(?:$|[?#])/i.test(u.pathname+u.search);}
   catch{return false;}
 }
 function setLicensedDownload(url,title){
@@ -3088,7 +3088,7 @@ function setLicensedDownload(url,title){
   if(!button)return;
   if(!url){button.hidden=true;button.removeAttribute("href");return;}
   button.href=url;
-  button.download=(String(title||"BADBOY-TV").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"")||"BADBOY-TV")+".mp4";
+  button.download=(String(title||"BADBOY-TV").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"")||"BADBOY-TV")+(String(url).match(/\\.(mp4|webm|ogv|ogg|m4v)(?:$|[?#])/i)?.[1]||"mp4");
   button.hidden=false;
 }
 function stopNativePlayer(){
@@ -3104,7 +3104,7 @@ function playLicensedUrl(item){
   if(!playerActive){history.pushState({...history.state,badboyTvPlayer:true},"",location.href);playerHistoryEntry=true;}
   $("playerTitle").textContent=item.title||"Now Playing";
   const video=$("playerVideo"),frame=$("playerFrame");
-  const directVideo=/\\.(mp4|webm|ogv|ogg|m4v|m3u8)(?:$|[?#])/i.test(parsed.pathname+parsed.search);
+  const directVideo=/\.(mp4|webm|ogv|ogg|m4v|m3u8)(?:$|[?#])/i.test(parsed.pathname+parsed.search);
   frame.src="about:blank";stopNativePlayer();
   if(directVideo){
     video.hidden=false;video.src=parsed.href;video.load();
