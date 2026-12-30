@@ -22,6 +22,8 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(16, 2, 6));
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(16, 2, 6));
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
