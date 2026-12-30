@@ -3212,7 +3212,14 @@ function isDirectVideoFile(url){return !!videoFileExtension(url);}
 function setLicensedDownload(url,title){
   const button=$("playerDownloadBtn");
   if(!button)return;
-  if(!url){button.hidden=true;button.removeAttribute("href");return;}
+  if(!url){
+    button.href="#";
+    button.removeAttribute("download");
+    button.hidden=false;
+    button.setAttribute("aria-label","Download unavailable for this server");
+    return;
+  }
+  button.setAttribute("aria-label","Download this video");
   button.href=url;
   const ext=videoFileExtension(url)||".mp4";
   button.download=(String(title||"BADBOY-TV").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"")||"BADBOY-TV")+ext;
