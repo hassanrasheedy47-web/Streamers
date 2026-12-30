@@ -2574,9 +2574,6 @@ const PLAYBACK_SOURCES = [
 
   // Additional movie/TV providers from the user's supplied list that accept a movie database ID.
   {name:"VidRift",movie:"https://vidrift.net/movie/{id}",tv:"https://vidrift.net/tv/{id}/{s}/{e}"},
-  {name:"MoviesAPI Club",movie:"https://moviesapi.club/embed/movie/{id}",tv:"https://moviesapi.club/embed/tv/{id}/{s}/{e}"},
-  {name:"Vidzee",movie:"https://vidzee.wtf/embed/movie/{id}",tv:"https://vidzee.wtf/embed/tv/{id}/{s}/{e}"},
-  {name:"VidSpark",movie:"https://vidspark.to/embed/movie/{id}",tv:"https://vidspark.to/embed/tv/{id}/{s}/{e}"},
   {name:"Braflix",movie:"https://braflix.dev/embed/movie/{id}",tv:"https://braflix.dev/embed/tv/{id}/{s}/{e}"},
   {name:"OllyEmbed",movie:"https://ollyembed.pages.dev/embed/movie/{id}",tv:"https://ollyembed.pages.dev/embed/tv/{id}/{s}/{e}"},
   {name:"NHDAPI",movie:"https://nhdapi.st/embed/movie/{id}",tv:"https://nhdapi.st/embed/tv/{id}/{s}/{e}"},
@@ -2588,8 +2585,10 @@ let currentPlaybackRequest = null;
 // Server feedback is remembered in this browser. Failed servers are hidden for this user.
 const BBTV_SERVER_PREFS_KEY = "bbtv_server_feedback_v1";
 function readServerPrefs(){
-  try{return JSON.parse(localStorage.getItem(BBTV_SERVER_PREFS_KEY)||'{"hidden":[],"works":[]}')||{hidden:[],works:[]};}
-  catch(e){return {hidden:[],works:[]};}
+  try{
+    const saved=JSON.parse(localStorage.getItem(BBTV_SERVER_PREFS_KEY)||'{"hidden":[],"works":[]}')||{};
+    return {hidden:Array.isArray(saved.hidden)?saved.hidden:[],works:Array.isArray(saved.works)?saved.works:[]};
+  }catch(e){return {hidden:[],works:[]};}
 }
 function saveServerPrefs(prefs){
   try{localStorage.setItem(BBTV_SERVER_PREFS_KEY,JSON.stringify(prefs));return true;}
@@ -2811,9 +2810,6 @@ $("playerNextSource")?.addEventListener("click",()=>{
 });
 $("playerTestWorks")?.addEventListener("click",markCurrentServerWorks);
 $("playerTestFails")?.addEventListener("click",markCurrentServerFailed);
-$("playerSourceSelect")?.addEventListener("change",e=>{
-  const chosen=Number(e.target.value);if(Number.isInteger(chosen))switchPlaybackSource(chosen);
-});
 
 
 const playerTapCatcher = $("playerTapCatcher");
