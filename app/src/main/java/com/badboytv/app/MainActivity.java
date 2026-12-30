@@ -13,7 +13,7 @@ import android.net.Uri;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private static final String HOME = "https://badboytv.vercel.app/";
+    private static final String HOME = "https://badboytv-git-badboytv-app-updates-hassanrasheedy47-5993.vercel.app/";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
