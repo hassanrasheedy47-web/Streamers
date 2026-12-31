@@ -1106,6 +1106,7 @@ input,select,textarea{max-width:100%}
     <button class="active" data-page="home">Home</button>
     <button data-page="movies">Movies</button>
     <button data-page="shows">TV Shows</button>
+    <button data-page="football">Football</button>
     <button data-page="discover">Discover More</button>
     <button data-page="profile">Profile &amp; AI</button>
   </nav>
@@ -1231,6 +1232,43 @@ input,select,textarea{max-width:100%}
     <section class="section">
       <div class="tabs" id="tvGenres"></div>
       <div class="grid" id="tvGrid"></div>
+    </section>
+  </div>
+
+  <!-- FOOTBALL PAGE -->
+  <div id="footballPage" class="page">
+    <div class="page-header">
+      <h1>Football</h1>
+      <p>Load an M3U playlist or test a direct stream URL.</p>
+    </div>
+    <section class="section football-player-panel">
+      <div class="football-panel-head">
+        <div><span class="football-eyebrow">BADBOY TV SPORTS</span><h2>Playlist Player</h2></div>
+        <span class="football-live-label">PLAYER</span>
+      </div>
+      <label class="football-field-label" for="footballPlaylistSelect">Saved playlist</label>
+      <select id="footballPlaylistSelect" class="football-input">
+        <option value="">Choose a playlist…</option>
+      </select>
+      <div class="football-input-row">
+        <input id="footballPlaylistUrl" class="football-input" type="url" placeholder="Paste an M3U / M3U8 playlist URL">
+        <button id="footballLoadPlaylist" class="football-action-btn" type="button">Load playlist</button>
+      </div>
+      <p id="footballPlaylistStatus" class="football-status" aria-live="polite">Choose a saved playlist or paste an M3U URL.</p>
+      <label class="football-field-label" for="footballChannelSelect">Channels in playlist</label>
+      <select id="footballChannelSelect" class="football-input" disabled>
+        <option value="">Load a playlist first</option>
+      </select>
+      <div class="football-input-row">
+        <input id="footballDirectUrl" class="football-input" type="url" placeholder="Or paste a direct video / HLS stream URL">
+        <button id="footballPlayDirect" class="football-action-btn" type="button">Play URL</button>
+      </div>
+      <div class="football-video-wrap">
+        <video id="footballVideo" controls playsinline preload="metadata"></video>
+      </div>
+      <p id="footballPlayerStatus" class="football-status" aria-live="polite">Player ready. Playback depends on the stream format, server access and browser support.</p>
+      <button id="footballStop" class="football-stop-btn" type="button">Stop playback</button>
+      <p class="football-help">If a playlist cannot load, its host may block browser access (CORS). Some streams also require a compatible player or may not support browser playback.</p>
     </section>
   </div>
 
@@ -1519,6 +1557,7 @@ input,select,textarea{max-width:100%}
   <button class="nav-item" data-page="shows" aria-label="TV Shows">
     <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="m17 2-5 5-5-5"></path></svg><span>TV Shows</span>
   </button>
+  <button class="nav-item" data-page="football" aria-label="Football"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m8 3 4 3 4-3M3.5 9l4.5 1 1.5 5-3 4M20.5 9 16 10l-1.5 5 3 4M8 3l-2 6M16 3l2 6"></path></svg><span>Football</span></button>
   <button class="nav-item" data-page="profile" aria-label="Profile">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"></path></svg><span>Profile</span>
   </button>
@@ -3913,6 +3952,111 @@ html{scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){
   .hero-content,.genre-motion-backdrop,.bbtv-intro-content,.bbtv-intro-logo{animation:none!important}
 }
+</style>
+
+<script>
+/* =========================
+   FOOTBALL PLAYLIST PLAYER
+   EDIT YOUR PLAYLIST URLS IN FOOTBALL_PLAYLISTS BELOW.
+   ========================= */
+const FOOTBALL_PLAYLISTS = [
+  { name: "IPTV-org Sports", url: "https://iptv-org.github.io/iptv/categories/sports.m3u" },
+  { name: "IPTV-org UK", url: "https://iptv-org.github.io/iptv/countries/uk.m3u" }
+];
+
+(function initFootballPlaylistPlayer(){
+  const $f = id => document.getElementById(id);
+  const playlistSelect=$f("footballPlaylistSelect");
+  const playlistUrl=$f("footballPlaylistUrl");
+  const loadBtn=$f("footballLoadPlaylist");
+  const channelSelect=$f("footballChannelSelect");
+  const playlistStatus=$f("footballPlaylistStatus");
+  const directUrl=$f("footballDirectUrl");
+  const playDirect=$f("footballPlayDirect");
+  const video=$f("footballVideo");
+  const playerStatus=$f("footballPlayerStatus");
+  if(!playlistSelect||!video) return;
+
+  FOOTBALL_PLAYLISTS.forEach((item,index)=>{
+    const opt=document.createElement("option");
+    opt.value=String(index); opt.textContent=item.name;
+    playlistSelect.appendChild(opt);
+  });
+  playlistSelect.addEventListener("change",()=>{
+    const item=FOOTBALL_PLAYLISTS[Number(playlistSelect.value)];
+    if(item) playlistUrl.value=item.url;
+  });
+
+  function playStream(url,label){
+    try{
+      const parsed=new URL(url);
+      if(!["http:","https:"].includes(parsed.protocol)) throw new Error("Use an http or https URL.");
+      video.src=parsed.href; video.load();
+      playerStatus.textContent="Loading "+(label||"stream")+"…";
+      const promise=video.play();
+      if(promise&&promise.catch) promise.catch(()=>{playerStatus.textContent="Stream loaded. Press Play on the video if autoplay is blocked, or check whether this format is supported.";});
+    }catch(err){playerStatus.textContent=err.message||"That stream URL is not valid.";}
+  }
+
+  loadBtn.addEventListener("click",async()=>{
+    const url=playlistUrl.value.trim();
+    if(!url){playlistStatus.textContent="Paste a playlist URL first.";return;}
+    try{
+      const parsed=new URL(url);
+      if(!["http:","https:"].includes(parsed.protocol)) throw new Error("Use an http or https playlist URL.");
+      playlistStatus.textContent="Loading playlist…";
+      loadBtn.disabled=true;
+      const response=await fetch(parsed.href,{cache:"no-store"});
+      if(!response.ok) throw new Error("Playlist server returned HTTP "+response.status+".");
+      const body=await response.text();
+      const lines=body.split(/\r?\n/);
+      const channels=[];
+      let pending=null;
+      for(const raw of lines){
+        const line=raw.trim();
+        if(line.startsWith("#EXTINF")){
+          const name=(line.split(",").slice(1).join(",").trim()||"Unnamed channel");
+          pending={name};
+        }else if(line && !line.startsWith("#") && pending){
+          try{
+            const stream=new URL(line,parsed.href);
+            if(["http:","https:"].includes(stream.protocol)) channels.push({name:pending.name,url:stream.href});
+          }catch(e){}
+          pending=null;
+        }
+      }
+      channelSelect.innerHTML="";
+      if(!channels.length) throw new Error("No channel entries were found in this M3U playlist.");
+      channels.forEach((channel,index)=>{
+        const opt=document.createElement("option");
+        opt.value=String(index); opt.textContent=channel.name;
+        channelSelect.appendChild(opt);
+      });
+      channelSelect.disabled=false;
+      channelSelect._channels=channels;
+      playlistStatus.textContent="Loaded "+channels.length+" channels. Choose one below.";
+    }catch(err){
+      playlistStatus.textContent="Could not load playlist: "+err.message+" If the browser reports a CORS/network error, that playlist host does not allow this page to read it.";
+    }finally{loadBtn.disabled=false;}
+  });
+
+  channelSelect.addEventListener("change",()=>{
+    const channel=channelSelect._channels&&channelSelect._channels[Number(channelSelect.value)];
+    if(channel) playStream(channel.url,channel.name);
+  });
+  playDirect.addEventListener("click",()=>playStream(directUrl.value.trim(),"direct URL"));
+  $f("footballStop").addEventListener("click",()=>{
+    video.pause(); video.removeAttribute("src"); video.load();
+    playerStatus.textContent="Playback stopped.";
+  });
+  video.addEventListener("error",()=>{if(video.currentSrc) playerStatus.textContent="This stream could not be played. It may be offline, blocked, or use an unsupported format.";});
+  video.addEventListener("playing",()=>{playerStatus.textContent="Playing.";});
+})();
+</script>
+
+<style id="football-playlist-player-styles">
+.football-player-panel{max-width:920px;margin:0 auto;padding:22px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:rgba(20,20,24,.86)}
+.football-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.football-panel-head h2{margin:5px 0 0;font-size:24px}.football-eyebrow{font-size:11px;letter-spacing:2px;color:#ef4444;font-weight:800}.football-live-label{font-size:11px;font-weight:800;letter-spacing:1px;border:1px solid rgba(239,68,68,.5);padding:6px 10px;border-radius:20px;color:#f87171}.football-field-label{display:block;font-size:13px;font-weight:700;margin:16px 0 8px}.football-input-row{display:flex;gap:9px;margin-top:10px}.football-input{width:100%;min-width:0;padding:13px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#111116;color:#fff;font:inherit}.football-action-btn,.football-stop-btn{border:0;border-radius:10px;padding:12px 16px;background:#e50920;color:white;font-weight:800;white-space:nowrap;cursor:pointer}.football-stop-btn{margin-top:12px;background:#34343b}.football-status{font-size:13px;color:#b9bac4;line-height:1.5;margin:10px 0}.football-video-wrap{margin-top:18px;background:#050505;border-radius:12px;overflow:hidden;aspect-ratio:16/9}.football-video-wrap video{width:100%;height:100%;display:block;background:#000}.football-help{font-size:12px;color:#9697a2;line-height:1.6;margin-top:14px}@media(max-width:560px){.football-player-panel{padding:15px}.football-input-row{flex-direction:column}.football-action-btn{width:100%}.football-panel-head h2{font-size:21px}}
 </style>
 </body>
 </html>
